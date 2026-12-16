@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Estadísticas del Cine{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4 text-warning">Indicadores y Estadísticas Generales del Cine</h1>
+
+<div class="table-responsive">
+    <table class="table table-dark table-striped table-hover table-bordered align-middle">
+        <thead class="table-warning text-dark">
+            <tr>
+                <th>Módulo</th>
+                <th>Indicador</th>
+                <th class="text-end">Valor Calculado (ORM)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Cartelera</td>
+                <td>Cantidad total de películas</td>
+                <td class="text-end fw-bold">{{ total_peliculas }} películas</td>
+            </tr>
+            <tr>
+                <td>Cartelera</td>
+                <td>Duración promedio de películas</td>
+                <td class="text-end fw-bold">{{ duracion_promedio|floatformat:2 }} min</td>
+            </tr>
+            <tr>
+                <td>Cartelera</td>
+                <td>Duración mínima registrada</td>
+                <td class="text-end fw-bold">{{ duracion_minima }} min</td>
+            </tr>
+            <tr>
+                <td>Cartelera</td>
+                <td>Duración máxima registrada</td>
+                <td class="text-end fw-bold">{{ duracion_maxima }} min</td>
+            </tr>
+            <tr>
+                <td>Programación</td>
+                <td>Cantidad total de funciones</td>
+                <td class="text-end fw-bold">{{ total_funciones }} funciones</td>
+            </tr>
+            <tr>
+                <td>Programación</td>
+                <td>Precio promedio de las funciones</td>
+                <td class="text-end fw-bold">S/ {{ precio_promedio|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <td>Ventas</td>
+                <td>Cantidad total de entradas</td>
+                <td class="text-end fw-bold">{{ total_entradas }} entradas</td>
+            </tr>
+            <tr>
+                <td>Ventas</td>
+                <td>Total de unidades de snacks comprados</td>
+                <td class="text-end fw-bold">{{ total_unidades_snacks }} unidades</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Películas por Duración{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4 text-warning">Clasificación de Películas por Duración</h1>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="h5 mb-0">1. Corta Duración (menos de 90 min)</h2>
+    <span class="badge bg-info text-dark">Cantidad: {{ total_cortas }}</span>
+</div>
+<div class="table-responsive mb-4">
+    <table class="table table-dark table-striped table-bordered align-middle">
+        <thead class="table-info text-dark">
+            <tr>
+                <th>Título</th>
+                <th>Género</th>
+                <th>Duración</th>
+                <th>Clasificación</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in cortas %}
+            <tr>
+                <td>{{ p.titulo }}</td>
+                <td>{{ p.genero }}</td>
+                <td>{{ p.duracion }} min</td>
+                <td>{{ p.clasificacion }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center text-muted">No hay películas de corta duración.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="h5 mb-0">2. Duración Media (90 a 120 min inclusive)</h2>
+    <span class="badge bg-success">Cantidad: {{ total_medias }}</span>
+</div>
+<div class="table-responsive mb-4">
+    <table class="table table-dark table-striped table-bordered align-middle">
+        <thead class="table-success text-dark">
+            <tr>
+                <th>Título</th>
+                <th>Género</th>
+                <th>Duración</th>
+                <th>Clasificación</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in medias %}
+            <tr>
+                <td>{{ p.titulo }}</td>
+                <td>{{ p.genero }}</td>
+                <td>{{ p.duracion }} min</td>
+                <td>{{ p.clasificacion }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center text-muted">No hay películas de duración media.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="h5 mb-0">3. Larga Duración (más de 120 min)</h2>
+    <span class="badge bg-warning text-dark">Cantidad: {{ total_largas }}</span>
+</div>
+<div class="table-responsive">
+    <table class="table table-dark table-striped table-bordered align-middle">
+        <thead class="table-warning text-dark">
+            <tr>
+                <th>Título</th>
+                <th>Género</th>
+                <th>Duración</th>
+                <th>Clasificación</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in largas %}
+            <tr>
+                <td>{{ p.titulo }}</td>
+                <td>{{ p.genero }}</td>
+                <td>{{ p.duracion }} min</td>
+                <td>{{ p.clasificacion }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center text-muted">No hay películas de larga duración.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

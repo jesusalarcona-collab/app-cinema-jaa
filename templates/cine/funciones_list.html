@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0 text-warning">{{ titulo }}</h1>
+    <span class="badge bg-warning text-dark fs-6">Total: {{ total }} funciones</span>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-dark table-striped table-hover table-bordered align-middle">
+        <thead class="table-warning text-dark">
+            <tr>
+                <th>Película</th>
+                <th>Sala</th>
+                <th>Fecha y Hora</th>
+                <th>Precio</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for f in funciones %}
+            <tr>
+                <td class="fw-semibold">{{ f.pelicula.titulo }}</td>
+                <td>{{ f.sala.nombre }}</td>
+                <td>{{ f.fecha_hora|date:"d/m/Y H:i" }}</td>
+                <td>S/ {{ f.precio }}</td>
+                <td>
+                    {% if f.estado == 'Activa' %}
+                        <span class="badge bg-success">{{ f.estado }}</span>
+                    {% else %}
+                        <span class="badge bg-danger">{{ f.estado }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center text-muted">No hay funciones registradas en esta categoría.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

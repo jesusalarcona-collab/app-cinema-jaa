@@ -1,0 +1,5 @@
+venv_jesus_alarcon/
+__pycache__/
+*.pyc
+.idea/
+db.sqlite3

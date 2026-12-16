@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}Cartelera - App Cinema JAA{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Cartelera de Películas</h1>
+    <span class="badge bg-warning text-dark fs-6">Total: {{ total_peliculas }} películas</span>
+</div>
+
+<div class="row row-cols-1 row-cols-md-3 g-4 mb-5">
+    {% for pelicula in peliculas %}
+    <div class="col">
+        <div class="card h-100 bg-secondary bg-opacity-25 text-light border-secondary">
+            <div class="card-header d-flex justify-content-between align-items-center border-secondary">
+                <span class="badge bg-primary">{{ pelicula.genero }}</span>
+                {% if pelicula.clasificacion == '+18' %}
+                    <span class="badge bg-danger">{{ pelicula.clasificacion }}</span>
+                {% elif pelicula.clasificacion == '+14' %}
+                    <span class="badge bg-warning text-dark">{{ pelicula.clasificacion }}</span>
+                {% else %}
+                    <span class="badge bg-success">{{ pelicula.clasificacion }}</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <h5 class="card-title text-warning">{{ pelicula.titulo }}</h5>
+                <p class="card-text mb-1">
+                    <strong>Duración:</strong> {{ pelicula.duracion }} min
+                    {% if pelicula.duracion > 120 %}
+                        <span class="badge bg-info text-dark ms-1">Larga duración</span>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-warning">No hay películas registradas en cartelera.</div>
+    </div>
+    {% endfor %}
+</div>
+
+<h2 class="h4 mb-3">Horarios y Funciones</h2>
+<div class="table-responsive">
+    <table class="table table-dark table-striped table-hover align-middle border-secondary">
+        <thead class="table-warning text-dark">
+            <tr>
+                <th>Película</th>
+                <th>Sala</th>
+                <th>Fecha y Hora</th>
+                <th>Precio</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for f in funciones %}
+            <tr>
+                <td class="fw-semibold">{{ f.pelicula.titulo }}</td>
+                <td>{{ f.sala.nombre }}</td>
+                <td>{{ f.fecha_hora|date:"d/m/Y H:i" }}</td>
+                <td>S/ {{ f.precio }}</td>
+                <td>
+                    {% if f.estado == 'Activa' %}
+                        <span class="badge bg-success">{{ f.estado }}</span>
+                    {% elif f.estado == 'Programada' %}
+                        <span class="badge bg-info text-dark">{{ f.estado }}</span>
+                    {% elif f.estado == 'En curso' %}
+                        <span class="badge bg-primary">{{ f.estado }}</span>
+                    {% elif f.estado == 'Cancelada' or f.estado == 'Agotada' %}
+                        <span class="badge bg-danger">{{ f.estado }}</span>
+                    {% else %}
+                        <span class="badge bg-secondary">{{ f.estado }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center">No hay funciones programadas.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
