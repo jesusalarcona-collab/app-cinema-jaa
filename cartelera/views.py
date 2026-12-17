@@ -1,5 +1,9 @@
 from django.shortcuts import render
 from django.db.models import Avg, Min, Max, Sum
+from django.urls import reverse_lazy
+from django.views.generic import (
+    ListView, DetailView, CreateView, UpdateView, DeleteView
+)
 from .models import Pelicula
 from programacion.models import Funcion
 from ventas.models import Entrada, SnackCompra
@@ -16,7 +20,7 @@ def lista_cartelera(request):
     return render(request, 'cartelera/lista_cartelera.html', context)
 
 
-# 1. Películas por duración
+# Reforzamiento 02 - 1. Películas por duración
 def peliculas_por_duracion(request):
     cortas = Pelicula.objects.filter(duracion__lt=90).order_by('duracion')
     medias = Pelicula.objects.filter(duracion__gte=90, duracion__lte=120).order_by('duracion')
@@ -33,7 +37,7 @@ def peliculas_por_duracion(request):
     return render(request, 'cine/peliculas_por_duracion.html', context)
 
 
-# 2. Estadísticas del cine
+# Reforzamiento 02 - 2. Estadísticas del cine
 def cine_estadisticas(request):
     stats_peliculas = Pelicula.objects.aggregate(
         duracion_promedio=Avg('duracion'),
@@ -60,44 +64,117 @@ def cine_estadisticas(request):
     return render(request, 'cine/cine_estadisticas.html', context)
 
 
-# 3. Clasificación de funciones del cine
-def funciones_economicas(request):
-    funciones = (
-        Funcion.objects.select_related('pelicula', 'sala')
-        .filter(precio__lte=15, estado='Activa')
-        .order_by('precio')
-    )
-    context = {
-        'titulo': 'Funciones Económicas (≤ S/ 15.00 - Activas)',
-        'funciones': funciones,
-        'total': funciones.count(),
-    }
-    return render(request, 'cine/funciones_list.html', context)
+# Reforzamiento 03 - 1. Listado y búsqueda de películas (CBV)
+class PeliculaListView(ListView):
+    model = Pelicula
+    template_name = 'cine/pelicula_list.html'
+    context_object_name = 'peliculas'
+
+    def get_queryset(self):
+        queryset = Pelicula.objects.all().order_by('titulo')
+        q = self.request.GET.get('q', '').strip()
+        if q:
+            queryset = queryset.filter(titulo__icontains=q)
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['q'] = self.request.GET.get('q', '').strip()
+        context['total'] = context['peliculas'].count()
+        return context
 
 
-def funciones_premium(request):
-    funciones = (
-        Funcion.objects.select_related('pelicula', 'sala')
-        .filter(precio__gt=15, estado='Activa')
-        .order_by('-precio')
-    )
-    context = {
-        'titulo': 'Funciones Premium (> S/ 15.00 - Activas)',
-        'funciones': funciones,
-        'total': funciones.count(),
-    }
-    return render(request, 'cine/funciones_list.html', context)
+# Reforzamiento 03 - 2. Mantenimiento CRUD de películas (CBV)
+class PeliculaDetailView(DetailView):
+    model = Pelicula
+    template_name = 'cine/pelicula_detail.html'
+    context_object_name = 'pelicula'
 
 
-def funciones_no_disponibles(request):
-    funciones = (
-        Funcion.objects.select_related('pelicula', 'sala')
-        .exclude(estado='Activa')
-        .order_by('fecha_hora')
-    )
-    context = {
-        'titulo': 'Funciones No Disponibles (Excluye Activas)',
-        'funciones': funciones,
-        'total': funciones.count(),
-    }
-    return render(request, 'cine/funciones_list.html', context)
+class PeliculaCreateView(CreateView):
+    model = Pelicula
+    fields = ['titulo', 'genero', 'duracion', 'clasificacion']
+    template_name = 'cine/pelicula_form.html'
+    success_url = reverse_lazy('pelicula_list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['titulo_form'] = 'Registrar película'
+        return context
+
+
+class PeliculaUpdateView(UpdateView):
+    model = Pelicula
+    fields = ['titulo', 'genero', 'duracion', 'clasificacion']
+    template_name = 'cine/pelicula_form.html'
+    success_url = reverse_lazy('pelicula_list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['titulo_form'] = 'Editar película'
+        return context
+
+
+class PeliculaDeleteView(DeleteView):
+    model = Pelicula
+    template_name = 'cine/pelicula_confirm_delete.html'
+    context_object_name = 'pelicula'
+    success_url = reverse_lazy('pelicula_list')
+
+
+# Reforzamiento 03 - 3. Clasificación de funciones con CBV (ListView)
+class FuncionesEconomicasView(ListView):
+    model = Funcion
+    template_name = 'cine/funciones_list.html'
+    context_object_name = 'funciones'
+
+    def get_queryset(self):
+        return (
+            Funcion.objects.select_related('pelicula', 'sala')
+            .filter(precio__lte=15, estado='Activa')
+            .order_by('precio')
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['titulo'] = 'Funciones Económicas (≤ S/ 15.00 - Activas)'
+        context['total'] = context['funciones'].count()
+        return context
+
+
+class FuncionesPremiumView(ListView):
+    model = Funcion
+    template_name = 'cine/funciones_list.html'
+    context_object_name = 'funciones'
+
+    def get_queryset(self):
+        return (
+            Funcion.objects.select_related('pelicula', 'sala')
+            .filter(precio__gt=15, estado='Activa')
+            .order_by('-precio')
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['titulo'] = 'Funciones Premium (> S/ 15.00 - Activas)'
+        context['total'] = context['funciones'].count()
+        return context
+
+
+class FuncionesNoDisponiblesView(ListView):
+    model = Funcion
+    template_name = 'cine/funciones_list.html'
+    context_object_name = 'funciones'
+
+    def get_queryset(self):
+        return (
+            Funcion.objects.select_related('pelicula', 'sala')
+            .exclude(estado='Activa')
+            .order_by('fecha_hora')
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['titulo'] = 'Funciones No Disponibles (Excluye Activas)'
+        context['total'] = context['funciones'].count()
+        return context

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Confirmar Eliminación{% endblock %}
+
+{% block content %}
+<div class="card bg-dark border-danger text-light mx-auto" style="max-width: 550px;">
+    <div class="card-header border-danger">
+        <h1 class="h4 mb-0 text-danger">Confirmar eliminación</h1>
+    </div>
+    <div class="card-body">
+        <p>¿Estás seguro de que deseas eliminar la película <strong>"{{ pelicula.titulo }}"</strong>?</p>
+        <form method="post" class="d-flex gap-2 mt-4">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+            <a href="{% url 'pelicula_list' %}" class="btn btn-outline-light">Cancelar</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}{{ titulo_form }}{% endblock %}
+
+{% block content %}
+<div class="card bg-dark border-secondary text-light mx-auto" style="max-width: 600px;">
+    <div class="card-header border-secondary">
+        <h1 class="h4 mb-0 text-warning">{{ titulo_form }}</h1>
+    </div>
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="d-flex gap-2 mt-3">
+                <button type="submit" class="btn btn-success">Guardar</button>
+                <a href="{% url 'pelicula_list' %}" class="btn btn-outline-light">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

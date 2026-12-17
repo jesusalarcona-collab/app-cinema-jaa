@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Detalle de Película{% endblock %}
+
+{% block content %}
+<div class="card bg-dark border-secondary text-light mx-auto" style="max-width: 600px;">
+    <div class="card-header border-secondary">
+        <h1 class="h4 mb-0 text-warning">Detalle de Película</h1>
+    </div>
+    <div class="card-body">
+        <table class="table table-dark table-bordered mb-4">
+            <tr>
+                <th style="width: 35%;">Título:</th>
+                <td>{{ pelicula.titulo }}</td>
+            </tr>
+            <tr>
+                <th>Género:</th>
+                <td>{{ pelicula.genero }}</td>
+            </tr>
+            <tr>
+                <th>Duración:</th>
+                <td>{{ pelicula.duracion }} min</td>
+            </tr>
+            <tr>
+                <th>Clasificación:</th>
+                <td>{{ pelicula.clasificacion }}</td>
+            </tr>
+        </table>
+        <div class="d-flex gap-2">
+            <a href="{% url 'pelicula_update' pelicula.pk %}" class="btn btn-warning">Editar</a>
+            <a href="{% url 'pelicula_delete' pelicula.pk %}" class="btn btn-danger">Eliminar</a>
+            <a href="{% url 'pelicula_list' %}" class="btn btn-outline-light ms-auto">← Volver al listado</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
